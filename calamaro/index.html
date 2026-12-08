@@ -198,37 +198,127 @@ h1{font-weight:500;font-size:1.05rem;letter-spacing:.02em;color:var(--ink)}
 .foot a{color:var(--mute)}
 </style>
 <style>
-/* graphite: one material, no colours. a matte black face, darker wells for the display and the mixer, keys of dark grey plastic
-   with white type, caps of pale grey. the throw is the only pale key, so the hand finds it without looking. the green light
-   on the play key is the only colour on the object */
-html,body{background:linear-gradient(180deg,#1c1c1b 0%,#171716 60%,#121211 100%) fixed}
-.wrap{--ink:#e9e7e2;--mute:#86847e;--bg:#171716;--dark:#0b0b0b;--slot:#040404}
-h1{color:var(--ink);font-weight:400}
-.side{background:var(--dark);box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.06)}
-.stage,.key,.nudge,.mb,#mixReset{background:linear-gradient(180deg,#3b3b39 0%,#2f2f2d 60%,#282826 100%);color:#efeee9;
-  box-shadow:0 1px 0 rgba(255,255,255,.13) inset,0 -1px 0 rgba(0,0,0,.35) inset,0 2px 0 #0b0b0a,0 3px 6px rgba(0,0,0,.55)}
-.key.on,.nudge:active,.mb[aria-pressed="true"],#mixReset:active,.stage:active{background:linear-gradient(180deg,#1e1e1d 0%,#242423 100%);color:#8f8d87;
-  box-shadow:inset 0 2px 4px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.05)}
-.key{background:linear-gradient(180deg,#e6e4df 0%,#d4d1cb 60%,#c6c3bc 100%);color:#1b1b1a;
-  box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 -1px 0 rgba(0,0,0,.15) inset,0 2px 0 #5d5b56,0 3px 6px rgba(0,0,0,.55)}
-.key.on{background:linear-gradient(180deg,#a9a6a0 0%,#b8b5af 100%);color:#1b1b1a;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
-#tap::before{background:#1f2a20}
-.cap{background:var(--dark);box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.06)}
-.tide input::-webkit-slider-runnable-track,.master input::-webkit-slider-runnable-track{background:#080808;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.07)}
-.tide input::-moz-range-track,.master input::-moz-range-track{background:#080808;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.07)}
-.tide input::-webkit-slider-thumb,.master input::-webkit-slider-thumb{background:linear-gradient(180deg,#dedcd6,#aeaba5);box-shadow:0 2px 3px #000,inset 0 1px 0 rgba(255,255,255,.7)}
-.tide input::-moz-range-thumb,.master input::-moz-range-thumb{background:linear-gradient(180deg,#dedcd6,#aeaba5);box-shadow:0 2px 3px #000}
-/* held by hand: the cap goes dark, with a pale line, like a key locked down */
-.tide.held input::-webkit-slider-thumb{background:linear-gradient(180deg,#4a4a48,#333331);box-shadow:0 2px 3px #000,inset 0 0 0 1px #9c9993}
-.tide.held input::-moz-range-thumb{background:linear-gradient(180deg,#4a4a48,#333331);box-shadow:0 2px 3px #000,inset 0 0 0 1px #9c9993}
-#tempoVal{color:var(--ink)}
-.board{background:linear-gradient(180deg,#0f0f0e,#0b0b0a);box-shadow:inset 0 2px 6px #000,0 1px 0 rgba(255,255,255,.06)}
-.grp{color:#7f7d77;border-top-color:rgba(255,255,255,.12)}
-.fd .kn{background:linear-gradient(180deg,#e7e5e0 0%,#c8c5be 50%,#b1aea7 51%,#c9c6bf 100%);box-shadow:0 3px 5px #000,inset 0 1px 0 #fff}
-.fd .kn::after{background:#1a1a19}
-/* the cut keys: short, wide, the name written across */
-.mb{height:40px;margin-top:8px;writing-mode:horizontal-tb;transform:none;font-size:.68rem;letter-spacing:.04em;padding:0 2px;white-space:nowrap;overflow:hidden}
-.mb[aria-pressed="true"]{transform:translateY(1px);color:#77756f}
+/* the braun palette on a black face. warm black is the surface, and the mixer is the same black, so nothing stands out but the
+   controls: anthracite keys with braun white type, braun white caps on darker slots, braun grey printing, function yellow
+   for the throw and for what a hand is holding, signal red for playing and for a cut */
+:root{--color-braun-white:#F0EDE5;--color-braun-grey:#8A8A87;--color-anthracite:#2E2E2C;--color-pebble:#C5C3BE;--color-warm-black:#1A1A18;--color-function-yellow:#D4B018;--color-signal-red:#C02820;--color-braun-orange:#E8641B}
+html,body{background:var(--color-warm-black)}
+.wrap{--ink:var(--color-braun-white);--mute:var(--color-braun-grey);--bg:var(--color-warm-black);--dark:#0f0f0e;--slot:#080807;
+  background:linear-gradient(180deg,#1e1e1c 0%,var(--color-warm-black) 55%,#161614 100%)}
+h1{color:var(--color-braun-white);font-weight:500}
+.tag,.tide,.master,.grp,.foot,.foot a{color:var(--color-braun-grey)}
+.side,.cap{background:var(--dark);box-shadow:inset 0 2px 5px #000,0 1px 0 rgba(255,255,255,.05)}
+#clock,#nowA{color:var(--color-braun-white)}#tideNo,#nowB{color:var(--color-braun-grey)}
+/* anthracite keys, braun white type */
+.stage,.nudge,.mb,#mixReset{background:linear-gradient(180deg,#3a3a37 0%,var(--color-anthracite) 60%,#262624 100%);color:var(--color-braun-white);
+  box-shadow:0 1px 0 rgba(255,255,255,.1) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 2px 0 #0b0b0a,0 3px 6px rgba(0,0,0,.55)}
+.stage:active,.nudge:active,#mixReset:active,.mb[aria-pressed="true"]{background:linear-gradient(180deg,#1f1f1d,#262624);color:var(--color-braun-grey);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.04);transform:translateY(1px)}
+/* signal red: the throw */
+.key{background:linear-gradient(180deg,#d4382e 0%,var(--color-signal-red) 55%,#a51f18 100%);color:var(--color-braun-white);
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 -1px 0 rgba(0,0,0,.2) inset,0 2px 0 #5c120e,0 3px 6px rgba(0,0,0,.55)}
+.key.on{background:linear-gradient(180deg,#8e1a14,#a3211a);color:var(--color-braun-white);box-shadow:inset 0 2px 4px rgba(0,0,0,.55);transform:translateY(1px)}
+/* signal red: playing */
+#tap::before{background:#3d3d3a;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.stage[aria-pressed="true"] #tap::before{background:var(--color-signal-red);box-shadow:0 0 6px 1px rgba(192,40,32,.7),inset 0 -1px 1px rgba(0,0,0,.25)}
+.tide input::-webkit-slider-runnable-track,.master input::-webkit-slider-runnable-track{background:var(--slot);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.06)}
+.tide input::-moz-range-track,.master input::-moz-range-track{background:var(--slot);box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.06)}
+/* the caps on the plastic: solid function yellow. held by hand, they turn black with a yellow line, like the fader caps */
+.tide input::-webkit-slider-thumb,.master input::-webkit-slider-thumb{background:linear-gradient(180deg,#e2c22e 0%,var(--color-function-yellow) 55%,#bf9d10 100%);box-shadow:0 2px 3px #000,inset 0 1px 0 rgba(255,255,255,.4)}
+.tide input::-moz-range-thumb,.master input::-moz-range-thumb{background:linear-gradient(180deg,#e2c22e 0%,var(--color-function-yellow) 55%,#bf9d10 100%);box-shadow:0 2px 3px #000}
+.tide.held input::-webkit-slider-thumb{background:linear-gradient(90deg,transparent calc(50% - 1px),var(--color-function-yellow) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#3a3a37,#151514);box-shadow:0 2px 3px #000,inset 0 1px 0 rgba(255,255,255,.14)}
+.tide.held input::-moz-range-thumb{background:linear-gradient(90deg,transparent calc(50% - 1px),var(--color-function-yellow) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#3a3a37,#151514)}
+#drift,.auto,#tempoVal{color:var(--color-braun-white)}
+#drift[aria-pressed="false"],.auto[aria-pressed="false"]{color:var(--color-braun-grey)}
+/* the mixer: the same black as the face, only a hairline round it */
+.board{background:none;box-shadow:inset 0 0 0 1px rgba(138,138,135,.18)}
+.grp{border-top-color:rgba(138,138,135,.3)}
+.fd::before{background:var(--slot);width:4px;box-shadow:inset 0 1px 2px #000,0 1px 0 rgba(255,255,255,.06)}
+.fd::after{background:repeating-linear-gradient(to top,rgba(138,138,135,.55) 0 1px,transparent 1px 10%)}
+.fd .unity{background:var(--color-braun-white)}
+/* black caps with a yellow line across */
+.fd .kn{background:linear-gradient(180deg,#3a3a37 0%,#222220 50%,#151514 51%,#1d1d1b 100%);box-shadow:0 3px 5px #000,inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.6)}
+.fd .kn::after{background:var(--color-function-yellow);height:2px;margin-top:-1px;left:4px;right:4px}
+.fd.off .kn{filter:none}
+.fd.off .kn::after{background:#5d5b56}
+/* the cut keys: short, wide, the name across; cut, they sink and show a red line */
+.mb{height:40px;margin-top:8px;writing-mode:horizontal-tb;transform:none;font-size:.68rem;letter-spacing:.04em;padding:0 2px;white-space:nowrap;overflow:hidden;position:relative;color:var(--color-function-yellow)}
+.mb[aria-pressed="true"]{color:#6e5d1a}
+.mb[aria-pressed="true"]::after{content:"";position:absolute;left:30%;right:30%;bottom:6px;height:2px;border-radius:1px;background:var(--color-signal-red);box-shadow:0 0 4px rgba(192,40,32,.7)}
+</style>
+<style>
+/* depth. one light, high and a little to the left, for everything: keys have a visible skirt that shortens when pressed,
+   caps are small blocks with a lit top and a shaded front that cast a shadow on the panel, slots and windows are cut in with
+   a bevel, and the plastic has the faintest grain */
+.wrap{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(130% 60% at 30% 0%,#262624 0%,#1c1c1a 45%,#151513 100%)}
+/* keys: top face, a 5px skirt underneath, a soft cast shadow */
+.stage,.nudge,.mb,#mixReset{background:linear-gradient(180deg,#45453f 0%,#36362f 8%,var(--color-anthracite) 55%,#272725 100%);border-radius:7px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 1px 0 0 rgba(255,255,255,.06),inset -1px 0 0 rgba(0,0,0,.25),inset 0 -2px 3px rgba(0,0,0,.25),
+  0 5px 0 #121211,0 5px 0 1px rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.55);transform:translateY(-3px);transition:transform .05s,box-shadow .05s}
+.stage:active,.nudge:active,#mixReset:active,.mb[aria-pressed="true"]{transform:translateY(1px);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.75),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 #121211,0 2px 3px rgba(0,0,0,.5)}
+.key{border-radius:7px;background:linear-gradient(180deg,#e0473c 0%,#d03329 8%,var(--color-signal-red) 55%,#a11e17 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.25),0 5px 0 #5a110d,0 5px 0 1px rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.55);
+  transform:translateY(-3px);transition:transform .05s,box-shadow .05s}
+.key.on{transform:translateY(1px);box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #5a110d,0 2px 3px rgba(0,0,0,.5)}
+.keys{padding-bottom:4px}
+.mb{margin-top:10px;margin-bottom:4px}
+/* windows: cut in, a lit lower lip */
+.side,.cap{box-shadow:inset 0 3px 8px rgba(0,0,0,.95),inset 0 -1px 0 rgba(255,255,255,.04),0 1px 0 rgba(255,255,255,.09),0 -1px 0 rgba(0,0,0,.6)}
+/* the mixer well: a bevel, darker at the top edge where the light cannot reach */
+.board{background:linear-gradient(180deg,#121211,#181816 30%,#1a1a18);box-shadow:inset 0 4px 10px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.05),0 1px 0 rgba(255,255,255,.08),0 -1px 0 rgba(0,0,0,.7)}
+/* slots: deep, with a lit lower wall */
+.fd::before{width:6px;left:calc(50% - 3px);background:linear-gradient(90deg,#000,#0b0b0a 40%,#141413);border-radius:3px;
+  box-shadow:inset 0 2px 3px #000,inset 1px 0 2px #000,0 1px 0 rgba(255,255,255,.1),1px 0 0 rgba(255,255,255,.04)}
+/* fader caps: a block. lit top, ribbed, a dark front face below, a long shadow */
+.fd .kn{width:min(38px,84%);height:24px;border-radius:4px 4px 3px 3px;
+  background:linear-gradient(180deg,#4a4a45 0%,#33332f 18%,#262623 55%,#1b1b19 56%,#141412 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.07),inset -1px 0 0 rgba(0,0,0,.4),
+  0 4px 0 #0a0a09,0 4px 0 1px rgba(0,0,0,.4),0 9px 10px rgba(0,0,0,.75);transform:translate(-50%,calc(50% - 2px))}
+.fd .kn::after{top:38%;height:2px;box-shadow:0 1px 0 rgba(0,0,0,.6)}
+/* the yellow caps on the plastic: blocks too */
+.tide input::-webkit-slider-thumb,.master input::-webkit-slider-thumb{border-radius:4px;background:linear-gradient(180deg,#ecd04a 0%,#ddba22 20%,var(--color-function-yellow) 55%,#b99a0f 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.2),0 3px 0 #6e5a07,0 7px 8px rgba(0,0,0,.7)}
+.tide.held input::-webkit-slider-thumb{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 3px 0 #0a0a09,0 7px 8px rgba(0,0,0,.7)}
+.tide input::-moz-range-thumb,.master input::-moz-range-thumb{border-radius:4px;box-shadow:0 3px 0 #6e5a07,0 7px 8px rgba(0,0,0,.7)}
+.tide input::-webkit-slider-runnable-track,.master input::-webkit-slider-runnable-track{height:7px;border-radius:4px;background:linear-gradient(180deg,#000,#0e0e0d);box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.1)}
+.tide input::-moz-range-track,.master input::-moz-range-track{height:7px;border-radius:4px;background:linear-gradient(180deg,#000,#0e0e0d);box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.1)}
+/* the led: a lens with a highlight */
+.stage[aria-pressed="true"] #tap::before{background:radial-gradient(circle at 35% 30%,#ff8a7a 0%,#e0392c 35%,var(--color-signal-red) 60%,#7a140f 100%);box-shadow:0 0 8px 2px rgba(192,40,32,.6),0 0 0 1px rgba(0,0,0,.6)}
+#tap::before{background:radial-gradient(circle at 35% 30%,#6a6a64,#2c2c29 70%);box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+</style>
+<style>
+/* elektron: the dark stays; the keys become matte grey rubber with white type, the caps black with a white line, the
+   display white on black; one key is yellow, the throw; red is only ever a light: on the play key when it plays, on a
+   channel's key when it is cut */
+.stage,.nudge,.mb,#mixReset{background:linear-gradient(180deg,#5a5a55 0%,#4d4d48 50%,#45453f 100%);color:#f2f0ea;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -2px 3px rgba(0,0,0,.18),0 5px 0 #1d1d1b,0 5px 0 1px rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.55)}
+.stage:active,.nudge:active,#mixReset:active,.mb[aria-pressed="true"]{background:linear-gradient(180deg,#43433e,#4a4a45);color:#f2f0ea;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.6),0 1px 0 #1d1d1b,0 2px 3px rgba(0,0,0,.5)}
+.key{background:linear-gradient(180deg,#f8d24a 0%,#f2c230 50%,#e3b11f 100%);color:#1a1a18;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 3px rgba(0,0,0,.12),0 5px 0 #8a6a0b,0 5px 0 1px rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.55)}
+.key.on{background:linear-gradient(180deg,#d9a91a,#e6b726);color:#1a1a18;box-shadow:inset 0 2px 5px rgba(0,0,0,.45),0 1px 0 #8a6a0b,0 2px 3px rgba(0,0,0,.5)}
+/* caps: black, a white line */
+.fd .kn::after{background:#f0ede5}
+.fd.off .kn::after{background:#55544f}
+.mb{color:#f2f0ea}
+.mb[aria-pressed="true"]{color:#f2f0ea}
+/* the cut: a small red led on the key */
+.mb[aria-pressed="true"]::after{left:calc(50% - 3px);right:auto;width:6px;height:6px;bottom:5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9a8c,#e0392c 45%,#8a1711);box-shadow:0 0 6px 1px rgba(224,57,44,.7)}
+.mb{padding-bottom:6px}
+/* the caps on the plastic: black with a white line, like the fader caps */
+.tide input::-webkit-slider-thumb,.master input::-webkit-slider-thumb,.tide.held input::-webkit-slider-thumb{
+  background:linear-gradient(90deg,transparent calc(50% - 1px),#f0ede5 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#4a4a45 0%,#2a2a27 45%,#161614 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 3px 0 #0a0a09,0 7px 8px rgba(0,0,0,.7)}
+.tide input::-moz-range-thumb,.master input::-moz-range-thumb,.tide.held input::-moz-range-thumb{
+  background:linear-gradient(90deg,transparent calc(50% - 1px),#f0ede5 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#4a4a45 0%,#2a2a27 45%,#161614 100%)}
+/* held by hand: the line goes yellow */
+.tide.held input::-webkit-slider-thumb{background:linear-gradient(90deg,transparent calc(50% - 1px),#f2c230 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#4a4a45 0%,#2a2a27 45%,#161614 100%)}
+.tide.held input::-moz-range-thumb{background:linear-gradient(90deg,transparent calc(50% - 1px),#f2c230 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(180deg,#4a4a45 0%,#2a2a27 45%,#161614 100%)}
+/* the display: white on black, like the oled */
+#nowA,#clock{color:#ffffff;text-shadow:0 0 6px rgba(255,255,255,.25)!important}
+#nowB,#tideNo{color:#bdbbb5}
 </style>
 <div class="wrap">
   <header>
@@ -277,7 +367,7 @@ h1{color:var(--ink);font-weight:400}
   </div>
   <button id="drift" type="button" aria-pressed="true">drifting</button>
 
-  <footer class="foot"><a href="https://phonk.github.io/fugu/">fugu, the radio</a><span aria-hidden="true">·</span><a href="https://github.com/phonk/phonk.github.io/tree/master/calamaro" target="_blank" rel="noopener">source on github</a><span aria-hidden="true">·</span><a href="https://phonk.github.io/" target="_blank" rel="noopener">phonk</a><span aria-hidden="true">·</span><span class="nb"><a href="https://alessandrobonino.com/" target="_blank" rel="noopener">alessandro bonino</a><span aria-hidden="true">·</span><span id="ver" title="Version of this page">calamaro 7</span></span></footer>
+  <footer class="foot"><a href="https://phonk.github.io/fugu/">fugu, the radio</a><span aria-hidden="true">·</span><a href="https://github.com/phonk/phonk.github.io/tree/master/calamaro" target="_blank" rel="noopener">source on github</a><span aria-hidden="true">·</span><a href="https://phonk.github.io/" target="_blank" rel="noopener">phonk</a><span aria-hidden="true">·</span><span class="nb"><a href="https://alessandrobonino.com/" target="_blank" rel="noopener">alessandro bonino</a><span aria-hidden="true">·</span><span id="ver" title="Version of this page">calamaro 16</span></span></footer>
 </div>
 
 <script>
