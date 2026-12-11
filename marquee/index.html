@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>marquee</title>
+<meta name="claude:search" content="A scrolling LED marquee in the browser: type a message and it runs across a dot-matrix board of glowing lamps. Choose colour, speed, direction, blink, dot shape, size and glow, then hide the controls and go fullscreen. Looks like a shop window ticker or an old stadium scoreboard sign.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.0.20/300.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5.0.20/500.css">
+<style>
+/* VOICE quiet instrument, the board is the show
+   IDEA a lamp sign in a dark window
+   PICTURE the full-screen dot matrix itself
+   COLOUR & TYPE night navy, amber lamps, pink accent; Helvetica Neue / IBM Plex Sans light
+   LAYOUT board fills the screen, controls slide up from the bottom */
+:root{color-scheme:dark;--bg:#070a16;--panel:rgba(14,18,36,.92);--line:rgba(255,255,255,.09);--ink:#e9e6f2;--dim:#8a8ba6;--pink:#ff5c9a;--amber:#ffb000}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.45 "Helvetica Neue","IBM Plex Sans",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;cursor:pointer}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hint{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);font-size:13px;color:var(--dim);letter-spacing:.02em;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+body.hide #hint{opacity:0}
+</style>
+<div id="stage"><canvas id="cv"></canvas></div>
+<div id="hint">Tap the board to hide the controls</div>
+
+<style>
+#panel{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(940px,100%);background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:16px clamp(14px,3vw,24px) max(16px,env(safe-area-inset-bottom));display:grid;gap:14px;transition:transform .45s cubic-bezier(.2,.8,.2,1);max-height:78dvh;overflow:auto}
+body.hide #panel{transform:translate(-50%,105%)}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font-weight:500;color:var(--pink);font-size:15px;letter-spacing:.01em;margin-right:4px}
+#txt{flex:1;height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);padding:0 14px;font-size:17px;outline:none}
+#txt:focus{border-color:var(--pink)}
+.btn{height:46px;min-width:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);cursor:pointer;white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.09)}
+.btn:focus-visible,.seg button:focus-visible,.sw:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.sws{display:flex;gap:10px;flex-wrap:nowrap;overflow-x:auto;padding:7px}
+.sw{flex:none;width:38px;height:38px;border-radius:50%;border:2px solid transparent;cursor:pointer;position:relative;background:var(--c)}
+.sw::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid transparent}
+.sw[aria-pressed=true]::after{border-color:var(--ink)}
+.sw[data-c=rainbow]{background:conic-gradient(#ff5c9a,#ffb000,#f7ff4a,#39ff7a,#5cd6ff,#a07cff,#ff5c9a)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.brand{display:none}}
+.f label{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-bottom:6px}
+.f label b{font-weight:300;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:44px}
+.seg button{flex:1;border:0;background:transparent;cursor:pointer;font-size:15px;padding:0 4px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:rgba(255,92,154,.16);color:var(--pink)}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:3px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--amber);margin-top:-8.5px;border:0}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--amber);border:0}
+.bot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#msg{font-size:13px;color:var(--dim);min-height:0}
+#msg:empty{display:none}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;font-size:13px;letter-spacing:.02em;color:var(--dim)}
+.foot a{color:inherit;text-decoration:none}.foot a:hover{color:var(--pink)}.nb{display:inline-flex;gap:8px;white-space:nowrap}
+</style>
+<div id="panel" role="region" aria-label="Controls">
+  <div class="top">
+    <span class="brand">marquee</span>
+    <input id="txt" type="text" autocomplete="off" spellcheck="false" aria-label="Message">
+    <button class="btn" id="play" aria-label="Pause">❚❚</button>
+  </div>
+  <div class="sws" id="sws" role="group" aria-label="Colour"></div>
+  <div class="grid">
+    <div class="f"><label>Motion</label><div class="seg" id="motion">
+      <button data-v="left" title="Scroll left" aria-label="Scroll left">←</button><button data-v="right" title="Scroll right" aria-label="Scroll right">→</button><button data-v="still" title="Still">Still</button><button data-v="blink" title="Blink">Blink</button></div></div>
+    <div class="f"><label for="speed">Speed <b id="speedV"></b></label><input type="range" id="speed" min="2" max="60" step="1"></div>
+    <div class="f"><label>Type</label><div class="seg" id="type">
+      <button data-v="classic">5×7</button><button data-v="hires">Hi-res</button></div></div>
+    <div class="f"><label for="size">Size <b id="sizeV"></b></label><input type="range" id="size" min="24" max="160" step="2"></div>
+    <div class="f"><label>Lamps</label><div class="seg" id="shape">
+      <button data-v="round">Round</button><button data-v="square">Square</button></div></div>
+    <div class="f"><label for="glow">Glow <b id="glowV"></b></label><input type="range" id="glow" min="0" max="100" step="1"></div>
+  </div>
+  <div class="bot">
+    <button class="btn" id="fs">Fullscreen</button>
+    <button class="btn" id="hideB">Hide controls</button>
+  </div>
+  <div id="msg"></div>
+  <footer class="foot"><a href="https://github.com/phonk/phonk.github.io/tree/master/marquee" target="_blank" rel="noopener">source on github</a><span aria-hidden="true">·</span><span class="nb"><a href="https://phonk.github.io/" target="_blank" rel="noopener">phonk</a><span aria-hidden="true">·</span><a href="https://alessandrobonino.com/" target="_blank" rel="noopener">alessandro bonino</a></span></footer>
+</div>
+
+<script>
+{
+const F={A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[28,18,17,17,17,18,28],E:[31,16,16,30,16,16,31],F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,17,25,21,19,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+'0':[14,17,19,21,25,17,14],'1':[4,12,4,4,4,4,14],'2':[14,17,1,2,4,8,31],'3':[31,2,4,2,1,17,14],'4':[2,6,10,18,31,2,2],'5':[31,16,30,1,1,17,14],'6':[6,8,16,30,17,17,14],'7':[31,1,2,4,8,8,8],'8':[14,17,17,14,17,17,14],'9':[14,17,17,15,1,2,12],
+'.':[0,0,0,0,0,12,12],'!':[4,4,4,4,4,0,4],'?':[14,17,1,2,4,0,4],',':[0,0,0,0,12,4,8],"'":[12,4,8,0,0,0,0],'"':[10,10,0,0,0,0,0],'-':[0,0,0,31,0,0,0],'+':[0,4,4,31,4,4,0],':':[0,12,12,0,12,12,0],';':[0,12,12,0,12,4,8],'/':[0,1,2,4,8,16,0],'(':[2,4,8,8,8,4,2],')':[8,4,2,2,2,4,8],'#':[10,10,31,10,31,10,10],'&':[12,18,20,8,21,18,13],'@':[14,17,1,13,21,21,14],'€':[7,8,30,8,30,8,7],'$':[4,15,20,14,5,30,4],'%':[24,25,2,4,8,19,3],'*':[0,4,21,14,21,4,0],'=':[0,0,31,0,31,0,0],'_':[0,0,0,0,0,0,31],'<':[2,4,8,16,8,4,2],'>':[8,4,2,1,2,4,8],'·':[0,0,0,4,0,0,0],'♥':[0,10,31,31,14,4,0],'★':[4,4,31,14,10,17,0]};
+const ALIAS={'•':'·','–':'-','—':'-','’':"'",'‘':"'",'“':'"','”':'"','❤':'♥','☆':'★','✦':'★'};
+const COLORS=[['amber','#ffb000'],['pink','#ff5c9a'],['red','#ff3b30'],['green','#39ff7a'],['ice','#8fdcff'],['white','#f4f1ea'],['rainbow','rainbow']];
+const DEF={text:'WELCOME ★ NOW OPEN',color:'amber',motion:'left',speed:14,type:'classic',size:64,shape:'round',glow:60};
+let S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('marquee.v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('marquee.v1',JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let msgCols=[],R=7,W=0,H=0,dpr=1,pitch=10,vis=0,ox=0,oy=0,rowsT=9;
+let grid=null,onSpr=[],offSpr=null,dirty=true,paused=false,offset=0,lastKey='';
+
+function classic(t){
+  t=t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();
+  const out=[];
+  for(const ch0 of t){
+    const ch=ALIAS[ch0]||ch0;
+    if(ch===' '){out.push(0,0,0);continue}
+    const g=F[ch]||F['?'];const cs=[];
+    for(let c=0;c<5;c++){let b=0;for(let r=0;r<7;r++)if((g[r]>>(4-c))&1)b|=1<<r;cs.push(b)}
+    let a=0,z=4;while(a<4&&!cs[a])a++;while(z>a&&!cs[z])z--;
+    out.push(...cs.slice(a,z+1),0);
+  }
+  while(out.length&&!out[out.length-1])out.pop();
+  return out;
+}
+function hires(t,rows){
+  const c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});
+  const font=`700 ${Math.round(rows*.92)}px "Helvetica Neue",Helvetica,Arial,sans-serif`;
+  x.font=font;const w=Math.max(1,Math.ceil(x.measureText(t).width)+2);
+  c.width=w;c.height=rows;x.font=font;x.fillStyle='#fff';x.fillText(t,1,Math.round(rows*.8));
+  const d=x.getImageData(0,0,w,rows).data,out=[];
+  for(let i=0;i<w;i++){let b=0;for(let y=0;y<rows;y++)if(d[(y*w+i)*4+3]>110)b|=1<<y;out.push(b)}
+  let a=0;while(a<out.length&&!out[a])a++;let z=out.length;while(z>a&&!out[z-1])z--;
+  return out.slice(a,z);
+}
+function buildMsg(){R=S.type==='hires'?16:7;msgCols=S.type==='hires'?hires(S.text,R):classic(S.text);rowsT=R+2}
+
+function rgba(hex,a){const n=parseInt(hex.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function hsl(h){return`hsl(${h},100%,60%)`}
+function lamp(col){
+  const g=S.glow/100,gr=pitch*(.5+1.6*g),sz=Math.ceil(gr*2),c=document.createElement('canvas');
+  c.width=c.height=sz;const x=c.getContext('2d'),m=sz/2,core=pitch*.36;
+  if(g>0){const rg=x.createRadialGradient(m,m,core*.6,m,m,gr);rg.addColorStop(0,col.replace(/[\d.]+\)$/,(.5*g)+')'));rg.addColorStop(1,col.replace(/[\d.]+\)$/,'0)'));x.fillStyle=rg;x.fillRect(0,0,sz,sz)}
+  x.fillStyle=col;x.beginPath();
+  if(S.shape==='round')x.arc(m,m,core,0,7);else x.roundRect?x.roundRect(m-core,m-core,core*2,core*2,pitch*.08):x.rect(m-core,m-core,core*2,core*2);
+  x.fill();
+  const hot=x.createRadialGradient(m-core*.25,m-core*.25,0,m,m,core);hot.addColorStop(0,'rgba(255,255,255,.55)');hot.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=hot;x.fill();
+  return c;
+}
+function toRgba(c){if(c[0]==='#')return rgba(c,1);const d=document.createElement('canvas').getContext('2d');d.fillStyle=c;return rgba(d.fillStyle,1)}
+function sprites(){
+  onSpr=S.color==='rainbow'?Array.from({length:24},(_,i)=>lamp(toRgba(hsl(i*15)))):[lamp(rgba(COLORS.find(c=>c[0]===S.color)?.[1]||'#ffb000',1))];
+  const base=S.color==='rainbow'?'#ffffff':(COLORS.find(c=>c[0]===S.color)?.[1]||'#ffb000');
+  const o=document.createElement('canvas'),s=Math.ceil(pitch);o.width=o.height=s;const x=o.getContext('2d'),m=s/2,core=pitch*.36;
+  x.fillStyle='#12172a';x.beginPath();if(S.shape==='round')x.arc(m,m,core,0,7);else x.rect(m-core,m-core,core*2,core*2);x.fill();
+  x.fillStyle=rgba(base,.07);x.fill();offSpr=o;
+  grid=document.createElement('canvas');grid.width=cv.width;grid.height=cv.height;const gx=grid.getContext('2d');
+  gx.fillStyle='#070a16';gx.fillRect(0,0,grid.width,grid.height);
+  gx.fillStyle='#0b0f1f';gx.fillRect(0,oy-pitch*.5,grid.width,rowsT*pitch+pitch);
+  gx.fillStyle='rgba(255,255,255,.05)';gx.fillRect(0,oy-pitch*.5,grid.width,Math.max(1,dpr));gx.fillRect(0,oy+rowsT*pitch+pitch*.5,grid.width,Math.max(1,dpr));
+  for(let y=0;y<rowsT;y++)for(let i=0;i<vis;i++)gx.drawImage(o,ox+i*pitch,oy+y*pitch);
+  dirty=true;
+}
+function layout(){
+  dpr=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  const ph=document.body.classList.contains('hide')?0:Math.round($('panel').offsetHeight*dpr),avail=Math.max(cv.height*.3,cv.height-ph);
+  pitch=Math.max(3,Math.min(avail*.9/rowsT,cv.width/S.size));
+  vis=Math.floor(cv.width/pitch);ox=(cv.width-vis*pitch)/2;oy=Math.max(pitch,(avail-rowsT*pitch)/2);
+  sprites();
+}
+
+function litAt(i,shift){
+  const n=msgCols.length;if(!n)return 0;
+  const m=S.motion;
+  if((m==='still'||m==='blink')&&n<=vis){const st=Math.floor((vis-n)/2),k=i-st;return k>=0&&k<n?msgCols[k]:0}
+  const L=n+vis;let k=m==='right'?((i-shift)%L+L)%L:((i+shift)%L+L)%L;
+  k-=vis;return k>=0&&k<n?msgCols[k]:0;
+}
+function draw(t,shift){
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(grid,0,0);
+  if(S.motion==='blink'&&(t%1)>.62)return;
+  ctx.globalCompositeOperation='lighter';
+  const rb=S.color==='rainbow',half=pitch/2;
+  for(let i=0;i<vis;i++){
+    const b=litAt(i,shift);if(!b)continue;
+    const sp=rb?onSpr[Math.floor(((i*5+t*60)%360+360)%360/15)%24]:onSpr[0],h=sp.width/2;
+    const cx=ox+i*pitch+half;
+    for(let y=0;y<R;y++)if(b>>y&1)ctx.drawImage(sp,cx-h,oy+(y+1)*pitch+half-h);
+  }
+}
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const still=(S.motion==='still'||S.motion==='blink')&&msgCols.length<=vis;
+  if(!paused&&!still)offset+=S.speed*dt;
+  const t=now/1000,shift=Math.floor(offset);
+  const key=shift+'|'+(S.motion==='blink'?((t%1)>.62):'')+'|'+(S.color==='rainbow'?Math.floor(t*30):'');
+  if(dirty||key!==lastKey){draw(t,shift);lastKey=key;dirty=false}
+  requestAnimationFrame(tick);
+}
+
+/* controls */
+const sws=$('sws');
+sws.innerHTML=COLORS.map(([n,c])=>`<button class="sw" data-c="${n}" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+function syncUI(){
+  $('txt').value=S.text;
+  for(const b of sws.children)b.setAttribute('aria-pressed',b.dataset.c===S.color);
+  for(const [id,k] of [['motion','motion'],['type','type'],['shape','shape']])for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===S[k]);
+  $('speed').value=S.speed;$('speedV').textContent=S.speed;
+  $('size').value=S.size;$('sizeV').textContent=S.size+' lamps';
+  $('glow').value=S.glow;$('glowV').textContent=S.glow+'%';
+  $('play').textContent=paused?'▶':'❚❚';$('play').setAttribute('aria-label',paused?'Play':'Pause');
+}
+function set(k,v,rebuild){S[k]=v;save();syncUI();if(rebuild==='msg'){buildMsg();layout()}else if(rebuild==='layout')layout();else if(rebuild==='spr')sprites();else dirty=true}
+$('txt').addEventListener('input',e=>{S.text=e.target.value;save();buildMsg();layout()});
+sws.addEventListener('click',e=>{const b=e.target.closest('.sw');if(b)set('color',b.dataset.c,'spr')});
+for(const [id,k,r] of [['motion','motion'],['type','type','msg'],['shape','shape','spr']])
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){set(k,b.dataset.v,r);if(k==='motion')offset=0}});
+$('speed').addEventListener('input',e=>set('speed',+e.target.value));
+$('size').addEventListener('input',e=>set('size',+e.target.value,'layout'));
+$('glow').addEventListener('input',e=>set('glow',+e.target.value,'spr'));
+$('play').addEventListener('click',()=>{paused=!paused;syncUI()});
+const toggle=()=>{document.body.classList.toggle('hide');layout()};
+$('stage').addEventListener('click',toggle);
+$('hideB').addEventListener('click',toggle);
+let wl=null;
+$('fs').addEventListener('click',async()=>{
+  $('msg').textContent='';
+  try{
+    if(document.fullscreenElement){await document.exitFullscreen();return}
+    const el=document.documentElement;
+    await (el.requestFullscreen?el.requestFullscreen():el.webkitRequestFullscreen());
+    document.body.classList.add('hide');layout();
+    try{await screen.orientation.lock('landscape')}catch(e){}
+    try{wl=await navigator.wakeLock.request('screen')}catch(e){}
+  }catch(e){$('msg').textContent='Fullscreen isn’t available in this view. Open the page on its own, or turn the phone sideways and hide the controls.'}
+});
+document.addEventListener('fullscreenchange',()=>{$('fs').textContent=document.fullscreenElement?'Exit fullscreen':'Fullscreen';if(!document.fullscreenElement&&wl){wl.release().catch(()=>{});wl=null}});
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type==='text')return;
+  if(e.key===' '){e.preventDefault();paused=!paused;syncUI()}
+  if(e.key==='h'||e.key==='Escape')toggle();
+});
+setTimeout(()=>$('hint').style.opacity=0,5000);
+const ro=new ResizeObserver(layout);ro.observe($('stage'));
+syncUI();buildMsg();layout();requestAnimationFrame(tick);
+}
+</script>
+<script data-goatcounter="https://phonk.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
