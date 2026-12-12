@@ -157,8 +157,7 @@
 
 
   /* static under the page, game boy version: four greens, hard pixels, no glow.
-     static under the page: the field is noise, the sentence and the things float above it, with a quieter patch of noise under each */
-  .frase, .cose-vere a, .firma, .cosa, #hud, #hmsg { text-shadow: 0 0 3px #9bbc0f, 0 0 8px #9bbc0f, 0 0 16px #9bbc0f, 0 0 26px rgba(155,188,15,.85); }
+     static under the page: the field is noise, the sentence and the things float above it; the interference cannot cross them */
   #cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
   main { z-index: 2; }
   .frase, .cose-vere .n, .firma a, .firma button { transition: color .9s ease; }
@@ -195,6 +194,23 @@
   .btn.on { border-color: var(--amber); color: var(--amber); }
   #bSlow { left: 0; bottom: 4px; } #bFast { right: 0; top: 4px; }
 
+  /* white, half-transparent, larger words over the game */
+  .frase, .cose-vere a { color: rgba(255,255,255,.74); }
+  .cose-vere .d { color: rgba(255,255,255,.52); }
+  .cose-vere a:hover .d { color: rgba(255,255,255,.85); }
+  .frase { font-size: clamp(1.6rem, 4.3vw, 2.7rem); max-width: 30ch; }
+  .cose-vere .n { font-size: clamp(1.5rem, 2.8vw, 1.95rem); }
+  .cose-vere .d { font-size: 1.05rem; max-width: 19ch; }
+  @media (min-width: 561px) { .cose-vere { max-width: min(94vw, 900px); } }
+  @media (max-width: 560px) { .frase { font-size: 1.55rem; } .cose-vere .n { font-size: 1.4rem; } .cose-vere .d { font-size: .95rem; } }
+  .play { display: block; margin: clamp(2rem, 6vh, 3.6rem) auto 0; pointer-events: auto; position: relative; z-index: 2;
+    font: italic 300 clamp(1.35rem, 2.6vw, 1.75rem) "Helvetica Neue", "IBM Plex Sans", Helvetica, Arial, sans-serif;
+    color: rgba(255,255,255,.74); background: none; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: .45em 1.4em .5em; cursor: pointer;
+    opacity: 0; animation: arriva 2.4s ease 3.8s forwards; transition: color .4s, border-color .4s; }
+  .play:hover, .play:focus-visible { color: var(--amber); border-color: var(--amber); outline: none; }
+  body.playing .play { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { .play { animation: none; opacity: 1; } }
+  .frase, .cose-vere a, .play { text-shadow: 0 1px 2px rgba(15,56,15,.35); }
   @keyframes arriva { to { opacity: 1; } }
   @keyframes ce {
     0%   { opacity: 0;    filter: blur(3px); }
@@ -224,10 +240,11 @@
       <li><a href="/etere/"><span class="n">etere</span><span class="d">an endless flow of ambient dub techno</span></a></li>
       <li><a href="/quiete/"><span class="n">quiete</span><span class="d">a meditation timer on slow ambient</span></a></li>
     </ul>
+    <button id="play" class="play" type="button">play static</button>
   </div>
 </main>
 
-<p class="firma"><a href="https://github.com/phonk">phonk</a> · <a href="https://alessandrobonino.com/">alessandro bonino</a> · <button id="play" type="button">play static</button></p>
+<p class="firma"><a href="https://github.com/phonk">phonk</a> · <a href="https://alessandrobonino.com/">alessandro bonino</a></p>
 <div id="hud" hidden><span><b id="hPct">0%</b> / 75%</span><span class="lv" id="hLives">●●●</span><b id="hScore">0</b><button id="bSound" type="button" aria-pressed="false">sound</button><button id="bEsc" type="button">esc</button></div>
 <p id="hmsg" aria-live="polite"></p>
 <div class="ctl"><div class="pad" id="pad"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i></div><div class="btns"><button class="btn" id="bSlow" type="button">slow</button><button class="btn" id="bFast" type="button">fast</button></div></div>
@@ -355,14 +372,12 @@ function resetField(){
   grid.fill(FREE);kind.fill(0);claimAt.fill(-1e9);
   for(let x=0;x<W;x++){grid[idx(x,0)]=EDGE;grid[idx(x,H-1)]=EDGE}
   for(let y=0;y<H;y++){grid[idx(0,y)]=EDGE;grid[idx(W-1,y)]=EDGE}
-  stations=[];att.fill(0);const F=5;
-  for(const el of [document.querySelector('.frase'),...document.querySelectorAll('.cose-vere a'),document.querySelector('.firma')]){
+  stations=[];att.fill(0);
+  for(const el of [document.querySelector('.frase'),...document.querySelectorAll('.cose-vere a'),document.querySelector('.play'),document.querySelector('.firma')]){
     if(!el)continue;const r=rectOf(el);if(!r.width)continue;
-    const x0=r.left/CS,x1=r.right/CS,y0=r.top/CS,y1=r.bottom/CS;
-    for(let y=Math.max(0,Math.floor(y0-F));y<Math.min(H,Math.ceil(y1+F));y++)for(let x=Math.max(0,Math.floor(x0-F));x<Math.min(W,Math.ceil(x1+F));x++){
-      const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1),d=Math.hypot(dx,dy),v=d<=0?1:Math.max(0,1-d/F),i=idx(x,y);if(v>att[i])att[i]=v}
-    const c=idx(Math.min(W-1,Math.max(0,Math.round((x0+x1)/2))),Math.min(H-1,Math.max(0,Math.round((y0+y1)/2))));
-    stations.push({el,c,lit:false});
+    const x0=Math.max(0,Math.floor(r.left/CS)-1),x1=Math.min(W-1,Math.ceil(r.right/CS)),y0=Math.max(0,Math.floor(r.top/CS)-1),y1=Math.min(H-1,Math.ceil(r.bottom/CS));
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)att[idx(x,y)]=1;
+    if(!el.classList.contains('play')&&!el.classList.contains('firma'))stations.push({el,c:idx((x0+x1)>>1,(y0+y1)>>1),lit:false});
   }
   freeCount=0;for(let i=0;i<N;i++)if(grid[i]===FREE)freeCount++;TOTAL=Math.max(1,freeCount);
   const e=nearestEdge(W>>1,H-1);P.x=e%W;P.y=(e/W)|0;P.trail=[];P.start=-1;P.acc=0;P.stopT=0;fuse.on=false;fuse.pos=0;
@@ -371,7 +386,7 @@ function resetField(){
 
 /* ---------- qix ---------- */
 function eachCell(ax,ay,bx,by,fn){const n=Math.ceil(Math.hypot(bx-ax,by-ay)*3)+1;for(let i=0;i<=n;i++){const t=i/n,x=Math.floor(ax+(bx-ax)*t),y=Math.floor(ay+(by-ay)*t);if(fn(x,y))return true}return false}
-const segBad=(ax,ay,bx,by)=>eachCell(ax,ay,bx,by,(x,y)=>{if(!inb(x,y))return true;const g=grid[idx(x,y)];return g===EDGE||g===FILL});
+const segBad=(ax,ay,bx,by)=>eachCell(ax,ay,bx,by,(x,y)=>{if(!inb(x,y))return true;const i=idx(x,y),g=grid[i];return g===EDGE||g===FILL||att[i]>0});
 const segHits=(ax,ay,bx,by)=>eachCell(ax,ay,bx,by,(x,y)=>inb(x,y)&&(grid[idx(x,y)]===TRAIL||(x===P.x&&y===P.y)));
 function randV(m){const a=Math.random()*Math.PI*2,s=m*(.45+.55*Math.random());return[Math.cos(a)*s,Math.sin(a)*s]}
 function makeQix(){
@@ -543,7 +558,7 @@ function paint(){
   const qmx=qix?(qix.ax+qix.bx)/2:-99,qmy=qix?(qix.ay+qix.by)/2:-99;
   for(let i=0,p=0;i<N;i++,p+=4){
     const g=grid[i],y=(i/W)|0;let c;
-    if(g===FREE){const x=i-y*W,dx=x-qmx,dy=y-qmy,d2=dx*dx+dy*dy,n=nz[i];let th=150+40*y/H+att[i]*80;if(d2<300)th-=110*(1-d2/300);
+    if(g===FREE){const x=i-y*W,dx=x-qmx,dy=y-qmy,d2=dx*dx+dy*dy,n=nz[i];let th=150+40*y/H;if(d2<300)th-=110*(1-d2/300);
       c=n>th?(n>246&&d2<300?G[2]:G[1]):G[0]}
     else if(g===EDGE)c=G[3];
     else if(g===TRAIL)c=G[2];
