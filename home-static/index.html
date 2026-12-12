@@ -203,7 +203,8 @@
   .play { display: block; margin: clamp(2rem, 6vh, 3.6rem) auto 0; pointer-events: auto; position: relative; z-index: 2;
     font: italic 300 clamp(1.35rem, 2.6vw, 1.75rem) "Helvetica Neue", "IBM Plex Sans", Helvetica, Arial, sans-serif;
     color: rgba(255,255,255,.74); background: none; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: .45em 1.4em .5em; cursor: pointer;
-    opacity: 0; animation: arriva 2.4s ease 3.8s forwards; transition: color .4s, border-color .4s; }
+    opacity: 0; animation: arriva 2.4s ease 3.8s forwards; transition: color .4s, border-color .4s, background-color .4s, border-radius 1.6s cubic-bezier(.6,0,.3,1); }
+  .btn { transition: border-radius 1.6s cubic-bezier(.6,0,.3,1); }
   .play:hover, .play:focus-visible { color: var(--amber); border-color: var(--amber); outline: none; }
   body.playing .play { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .play { animation: none; opacity: 1; } }
@@ -713,6 +714,14 @@ function pollPad(){
   gFast=!!b(0);gSlow=!!(b(1)||b(2));if(gDir&&(mode==='attract'||state==='over'))startPlay();
 }
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+/* ---------- buttons that change shape now and then ---------- */
+const SHAPES=['999px','3px','40% 60% 55% 45% / 55% 45% 60% 40%','999px 6px','6px 999px 6px 999px','22px','60% 40% 30% 70% / 60% 30% 70% 40%','50% 50% 12px 12px / 80% 80% 12px 12px','12px 12px 50% 50% / 12px 12px 80% 80%'];
+let lastShape=0;
+(function morph(){
+  if(!RM)for(const b of document.querySelectorAll('.play,.btn')){let k;do{k=Math.random()*SHAPES.length|0}while(k===lastShape&&b.classList.contains('play'));if(b.classList.contains('play'))lastShape=k;b.style.borderRadius=SHAPES[k]}
+  setTimeout(morph,4000+Math.random()*5000);
+})();
 
 /* ---------- loop ---------- */
 let rz=0;

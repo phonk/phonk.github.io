@@ -194,10 +194,10 @@
   .btn.on { border-color: var(--amber); color: var(--amber); }
   #bSlow { left: 0; bottom: 4px; } #bFast { right: 0; top: 4px; }
 
-  /* white, half-transparent, larger words over the game */
-  .frase, .cose-vere a { color: rgba(255,255,255,.74); }
-  .cose-vere .d { color: rgba(255,255,255,.52); }
-  .cose-vere a:hover .d { color: rgba(255,255,255,.85); }
+  /* larger words over the game, in the darkest of the four greens */
+  .frase, .cose-vere a { color: #0f380f; }
+  .cose-vere .d { color: #306230; }
+  .cose-vere a:hover .d { color: #0f380f; }
   .frase { font-size: clamp(1.6rem, 4.3vw, 2.7rem); max-width: 30ch; }
   .cose-vere .n { font-size: clamp(1.5rem, 2.8vw, 1.95rem); }
   .cose-vere .d { font-size: 1.05rem; max-width: 19ch; }
@@ -205,12 +205,12 @@
   @media (max-width: 560px) { .frase { font-size: 1.55rem; } .cose-vere .n { font-size: 1.4rem; } .cose-vere .d { font-size: .95rem; } }
   .play { display: block; margin: clamp(2rem, 6vh, 3.6rem) auto 0; pointer-events: auto; position: relative; z-index: 2;
     font: italic 300 clamp(1.35rem, 2.6vw, 1.75rem) "Helvetica Neue", "IBM Plex Sans", Helvetica, Arial, sans-serif;
-    color: rgba(255,255,255,.74); background: none; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: .45em 1.4em .5em; cursor: pointer;
-    opacity: 0; animation: arriva 2.4s ease 3.8s forwards; transition: color .4s, border-color .4s; }
-  .play:hover, .play:focus-visible { color: var(--amber); border-color: var(--amber); outline: none; }
+    color: #0f380f; background: none; border: 1px solid #0f380f; border-radius: 999px; padding: .45em 1.4em .5em; cursor: pointer;
+    opacity: 0; animation: arriva 2.4s ease 3.8s forwards; transition: color .4s, border-color .4s, background-color .4s, border-radius 1.6s cubic-bezier(.6,0,.3,1); }
+  .btn { transition: border-radius 1.6s cubic-bezier(.6,0,.3,1); }
+  .play:hover, .play:focus-visible { color: #9bbc0f; background: #0f380f; outline: none; }
   body.playing .play { visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { .play { animation: none; opacity: 1; } }
-  .frase, .cose-vere a, .play { text-shadow: 0 1px 2px rgba(15,56,15,.35); }
   @keyframes arriva { to { opacity: 1; } }
   @keyframes ce {
     0%   { opacity: 0;    filter: blur(3px); }
@@ -700,6 +700,14 @@ function pollPad(){
   gFast=!!b(0);gSlow=!!(b(1)||b(2));if(gDir&&(mode==='attract'||state==='over'))startPlay();
 }
 function vib(p){try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+
+/* ---------- buttons that change shape now and then ---------- */
+const SHAPES=['999px','3px','40% 60% 55% 45% / 55% 45% 60% 40%','999px 6px','6px 999px 6px 999px','22px','60% 40% 30% 70% / 60% 30% 70% 40%','50% 50% 12px 12px / 80% 80% 12px 12px','12px 12px 50% 50% / 12px 12px 80% 80%'];
+let lastShape=0;
+(function morph(){
+  if(!RM)for(const b of document.querySelectorAll('.play,.btn')){let k;do{k=Math.random()*SHAPES.length|0}while(k===lastShape&&b.classList.contains('play'));if(b.classList.contains('play'))lastShape=k;b.style.borderRadius=SHAPES[k]}
+  setTimeout(morph,4000+Math.random()*5000);
+})();
 
 /* ---------- loop ---------- */
 let rz=0;
