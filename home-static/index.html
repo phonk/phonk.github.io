@@ -157,7 +157,8 @@
   .firma a:hover, .firma a:focus-visible { color: var(--ink); outline: none; }
 
 
-  /* static under the page: the field is noise, the sentence and the things sit in tuned stations */
+  /* static under the page: the field is noise, the sentence and the things float above it, with a quieter patch of noise under each */
+  .frase, .cose-vere a, .firma, .cosa, #hud, #hmsg { text-shadow: 0 0 4px #0b0f1a, 0 0 10px #0b0f1a, 0 0 20px rgba(11,15,26,.9), 0 0 34px rgba(11,15,26,.7); }
   #cv { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
   main { z-index: 2; }
   .frase, .cose-vere .n, .firma a, .firma button { transition: color .9s ease; }
@@ -326,7 +327,7 @@ const FREE=0,EDGE=1,FILL=2,TRAIL=3,TARGET=0.75;
 const C={edge:[60,66,96],trail:[242,169,59],trailSlow:[248,208,146],flash:[52,58,88],enemy:'#f4a6c4',enemyRGB:[244,166,196],veilRGB:[150,150,214],sparkRGB:[236,230,220],playerRGB:[242,169,59],player:'#f2a93b',fuseRGB:[255,240,220],coreRGB:[255,248,236],sAmp:17,sNear:44,sTint:[.85,.92,1.25]};
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');
 const off=document.createElement('canvas'),ox=off.getContext('2d'),qB=document.createElement('canvas'),qb=qB.getContext('2d');
-let W=0,H=0,N=0,CS=6,S=6,grid,kind,claimAt,lab,stk,qu,dist,nz,rowOff,rowBg=[],img,TOTAL=1,freeCount=0,stations=[];
+let W=0,H=0,N=0,CS=6,S=6,att,grid,kind,claimAt,lab,stk,qu,dist,nz,rowOff,rowBg=[],img,TOTAL=1,freeCount=0,stations=[];
 const idx=(x,y)=>y*W+x,inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
 const P={x:0,y:0,trail:[],start:-1,slow:false,acc:0,blocked:false,stopT:0},fuse={on:false,pos:0};
 let sparx=[],qix=null,mode='attract',state='run',stateT=0,level=1,lives=3,score=0,best=0,prevBest=0,recT=-1,levelT=0,invuln=0,surges=0,sparxDelay=0,now=0,aDeaths=0,resetT=0,paused=false;
@@ -338,7 +339,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function alloc(){
   CS=innerWidth<600?5:6;W=Math.ceil(innerWidth/CS);H=Math.ceil(innerHeight/CS);N=W*H;
-  grid=new Uint8Array(N);kind=new Uint8Array(N);claimAt=new Float64Array(N);lab=new Int32Array(N);stk=new Int32Array(N);qu=new Int32Array(N);dist=new Int32Array(N);nz=new Uint8Array(N);rowOff=new Float32Array(H);
+  grid=new Uint8Array(N);att=new Float32Array(N);kind=new Uint8Array(N);claimAt=new Float64Array(N);lab=new Int32Array(N);stk=new Int32Array(N);qu=new Int32Array(N);dist=new Int32Array(N);nz=new Uint8Array(N);rowOff=new Float32Array(H);
   rowBg=[];for(let y=0;y<H;y++){const t=y/(H-1),k=Math.max(0,(t-.5)/.5);rowBg.push([11+6*t+13*k*k,15+7*t+15*k*k,26+11*t+22*k*k])}
   off.width=W;off.height=H;img=ox.createImageData(W,H);qB.width=Math.ceil(W/2);qB.height=Math.ceil(H/2);
   const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);S=CS*dpr;
@@ -351,16 +352,16 @@ function resetField(){
   grid.fill(FREE);kind.fill(0);claimAt.fill(-1e9);
   for(let x=0;x<W;x++){grid[idx(x,0)]=EDGE;grid[idx(x,H-1)]=EDGE}
   for(let y=0;y<H;y++){grid[idx(0,y)]=EDGE;grid[idx(W-1,y)]=EDGE}
-  stations=[];
+  stations=[];att.fill(0);const F=5;
   for(const el of [document.querySelector('.frase'),...document.querySelectorAll('.cose-vere a'),document.querySelector('.firma')]){
-    if(!el)continue;const r=rectOf(el);if(!r.width)continue;const p=CS*2;
-    const x0=Math.max(1,Math.floor((r.left-p)/CS)),x1=Math.min(W-2,Math.ceil((r.right+p)/CS)),y0=Math.max(1,Math.floor((r.top-p)/CS)),y1=Math.min(H-2,Math.ceil((r.bottom+p)/CS));
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y),b=x===x0||x===x1||y===y0||y===y1;grid[i]=b&&grid[i]!==FILL?EDGE:FILL}
-    stations.push({el,x0,x1,y0,y1,lit:false});
+    if(!el)continue;const r=rectOf(el);if(!r.width)continue;
+    const x0=r.left/CS,x1=r.right/CS,y0=r.top/CS,y1=r.bottom/CS;
+    for(let y=Math.max(0,Math.floor(y0-F));y<Math.min(H,Math.ceil(y1+F));y++)for(let x=Math.max(0,Math.floor(x0-F));x<Math.min(W,Math.ceil(x1+F));x++){
+      const dx=Math.max(x0-x,0,x-x1),dy=Math.max(y0-y,0,y-y1),d=Math.hypot(dx,dy),v=d<=0?1:Math.max(0,1-d/F),i=idx(x,y);if(v>att[i])att[i]=v}
+    const c=idx(Math.min(W-1,Math.max(0,Math.round((x0+x1)/2))),Math.min(H-1,Math.max(0,Math.round((y0+y1)/2))));
+    stations.push({el,c,lit:false});
   }
-  for(let i=0;i<N;i++)if(grid[i]===EDGE&&!touchesFree(i))grid[i]=FILL;
   freeCount=0;for(let i=0;i<N;i++)if(grid[i]===FREE)freeCount++;TOTAL=Math.max(1,freeCount);
-  for(const st of stations)st.lit=!stationOpen(st);
   const e=nearestEdge(W>>1,H-1);P.x=e%W;P.y=(e/W)|0;P.trail=[];P.start=-1;P.acc=0;P.stopT=0;fuse.on=false;fuse.pos=0;
   sparx=[];sparxDelay=1.2;qix=makeQix();levelT=0;surges=0;invuln=0;state='run';stateT=0;resetT=0;ai.walk=0;ai.dir=null;ai.plan=null;
 }
@@ -480,7 +481,7 @@ function close(){
   if(grid[idx(P.x,P.y)]!==EDGE){const e=nearestEdge(P.x,P.y);P.x=e%W;P.y=(e/W)|0}
   for(const s of sparx)if(grid[idx(s.x,s.y)]!==EDGE){const e=nearestEdge(s.x,s.y);s.x=e%W;s.y=(e/W)|0;s.hist=[]}
   if(segBad(qix.ax,qix.ay,qix.bx,qix.by)&&qc>=0){const x=qc%W+.5,y=((qc/W)|0)+.5;qix.ax=qix.bx=x;qix.ay=qix.by=y;qix.hist=[]}
-  for(const st of stations)if(!st.lit&&!stationOpen(st)){st.lit=true;st.el.classList.add('lit');setTimeout(()=>st.el.classList.remove('lit'),1800)}
+  for(const st of stations)if(!st.lit&&grid[st.c]===FILL){st.lit=true;st.el.classList.add('lit');setTimeout(()=>st.el.classList.remove('lit'),1800)}
   if(mode==='play'){score+=claimed*(P.slow?2:1);if(claimed){au.claim(claimed/TOTAL,P.slow);vib(25)}if(pct()>=TARGET)levelClear()}
   else if(pct()>.55&&resetT<=0)resetT=3;
 }
@@ -538,7 +539,7 @@ function paint(){
   const qmx=qix?(qix.ax+qix.bx)/2:-99,qmy=qix?(qix.ay+qix.by)/2:-99,band=Math.floor(now/45)%(H*3);
   for(let i=0,p=0;i<N;i++,p+=4){
     const g=grid[i],y=(i/W)|0,bg=rowBg[y];let r,gg,b;
-    if(g===FREE){const x=i-y*W,dx=x-qmx,dy=y-qmy,d2=dx*dx+dy*dy;let a=amp*(.7+.6*y/H);if(d2<360)a+=near*(1-d2/360);
+    if(g===FREE){const x=i-y*W,dx=x-qmx,dy=y-qmy,d2=dx*dx+dy*dy;let a=amp*(.7+.6*y/H)*(1-.7*att[i]);if(d2<360)a+=near*(1-d2/360)*(1-.6*att[i]);
       let v=nz[i]/255*a+rowOff[y];if(y===band||y===band-1)v+=a*.35;r=bg[0]+v*tn[0];gg=bg[1]+v*tn[1];b=bg[2]+v*tn[2]}
     else if(g===EDGE){const c=C.edge;r=c[0];gg=c[1];b=c[2]}
     else if(g===TRAIL){const c=P.slow?C.trailSlow:C.trail;r=c[0];gg=c[1];b=c[2]}
